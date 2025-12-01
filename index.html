@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bionic OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="title-bar">
+        <span class="title">BIONIC OS</span>
+        <div class="window-controls">
+            <button class="window-btn" onclick="window.api.minimizeWindow()" title="Minimize"><i class="fa-solid fa-minus"></i></button>
+            <button class="window-btn" onclick="window.api.maximizeWindow()" title="Maximize"><i class="fa-regular fa-square"></i></button>
+            <button class="window-btn close" onclick="window.api.closeWindow()" title="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <div id="toggle-left" class="edge-toggle" onclick="togglePanel('ai')"><i class="fa-solid fa-chevron-right"></i></div>
+    <div id="toggle-right" class="edge-toggle" onclick="togglePanel('ws')"><i class="fa-solid fa-chevron-left"></i></div>
+
+    <div class="modal-overlay" id="settings-modal" onclick="handleModalClick(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> Model Settings</h2>
+                <button class="modal-close" onclick="closeSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-section">
+                    <div class="api-section-header">
+                        <h3>API Keys</h3>
+                        <button class="api-add-btn" id="api-add-btn" onclick="toggleApiKeyForm()" title="Add API key"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div class="api-profile-list" id="api-profile-list">
+                        <div class="empty-state">Add an API key to get started.</div>
+                    </div>
+                    <div class="api-key-form" id="api-key-form">
+                        <input type="text" id="api-label-input" placeholder="Label for this key">
+                        <input type="password" id="api-key-input" placeholder="Enter your API key...">
+                        <button class="save-btn" onclick="saveApiKey()" id="save-key-btn">Save</button>
+                        <button type="button" class="cancel-btn" onclick="hideApiKeyForm()">Cancel</button>
+                    </div>
+                    <div class="api-key-status" id="api-key-status"></div>
+                    <p class="api-help-text">Need a key? <a href="#" onclick="openExternal('https://aistudio.google.com/app/apikey'); return false;">Get one here.</a></p>
+                </div>
+
+                <div class="setting-section">
+                    <h3>Select Model</h3>
+                    <div id="model-list" class="model-list">
+                        <div class="empty-state">Add an API key to see models</div>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>Response Style</h3>
+                    <div class="model-list">
+                        <div class="model-item active" data-mode="flash" onclick="setThinkingMode('flash')">
+                            <div>
+                                <div class="model-name">⚡ Flash</div>
+                                <div class="model-id">Fast responses</div>
+                            </div>
+                        </div>
+                        <div class="model-item" data-mode="pro" onclick="setThinkingMode('pro')">
+                            <div>
+                                <div class="model-name">💎 Pro</div>
+                                <div class="model-id">Detailed responses</div>
+                            </div>
+                        </div>
+                        <div class="model-item" data-mode="thinking" onclick="setThinkingMode('thinking')">
+                            <div>
+                                <div class="model-name">🧠 Deep Think</div>
+                                <div class="model-id">Step-by-step reasoning</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewport">
+        <div id="ai-panel">
+            <div id="ai-titlebar"><span class="title">CHAT</span></div>
+            <div id="chat-history">
+                <div class="msg ai">System initialized. How can I assist you?</div>
+            </div>
+            <div id="ai-apps-menu">
+                <button class="ai-app-btn" title="New Chat" onclick="clearChat()"><i class="fa-solid fa-plus"></i></button>
+                <button class="ai-app-btn" title="History"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                <button class="ai-app-btn" title="Memory"><i class="fa-solid fa-brain"></i></button>
+                <button class="ai-app-btn" title="Settings" onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </div>
+
+        <div id="slider"></div>
+
+        <div id="workspace">
+            <div id="browser-bar">
+                <button onclick="browserBack()"><i class="fa-solid fa-arrow-left"></i></button>
+                <button onclick="browserReload()"><i class="fa-solid fa-rotate-right"></i></button>
+                <button onclick="goHome()"><i class="fa-solid fa-house"></i></button>
+                <span id="url-display">No page loaded</span>
+                <button onclick="closeBrowser()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="app-grid"></div>
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <div id="taskbar-left">
+            <div id="system-status">
+                <div class="dot"></div>
+                <span id="status-text">READY</span>
+            </div>
+        </div>
+
+        <div id="chat-area">
+            <button id="preset-btn" onclick="cyclePreset()" title="Cycle Layout"><i class="fa-solid fa-table-columns"></i></button>
+            <div id="chat-container">
+                <div class="dropdown-wrapper" id="model-dropdown">
+                    <div class="pill-section" id="model-trigger" onclick="toggleModelDropdown(event)">
+                        <span id="model-label">Set API Key</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-menu" id="model-menu">
+                        <div class="dropdown-section-label">Select Model</div>
+                        <div id="model-list-dropdown">
+                            <div class="dropdown-item" style="color: #888; cursor: default;">
+                                <span class="check"></span>
+                                <span class="item-label">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item" onclick="openSettingsModal(); closeAllDropdowns();">
+                            <span class="check"></span>
+                            <span class="item-label">⚙️ Manage API Keys...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pill-sep"></div>
+
+                <div class="dropdown-wrapper" id="mode-dropdown">
+                    <div class="pill-section" id="mode-trigger" onclick="toggleModeDropdown(event)">
+                        <span id="mode-label">Flash</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-menu" id="mode-menu">
+                        <div class="dropdown-section-label">Response Style</div>
+                        <div class="dropdown-item selected" data-mode="flash" onclick="selectMode('flash')">
+                            <span class="check">✓</span>
+                            <span class="item-label">⚡ Flash</span>
+                            <span class="item-badge">Fast</span>
+                        </div>
+                        <div class="dropdown-item" data-mode="pro" onclick="selectMode('pro')">
+                            <span class="check"></span>
+                            <span class="item-label">💎 Pro</span>
+                            <span class="item-badge">Detailed</span>
+                        </div>
+                        <div class="dropdown-item" data-mode="thinking" onclick="selectMode('thinking')">
+                            <span class="check"></span>
+                            <span class="item-label">🧠 Think</span>
+                            <span class="item-badge">Reasoning</span>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="text" id="chat-input" placeholder="Ask anything..." onkeypress="handleKey(event)">
+                <button class="action-btn" id="vision-btn" onclick="toggleVision()" title="Vision"><i class="fa-solid fa-eye"></i></button>
+                <button class="action-btn" id="mic-btn" title="Voice"><i class="fa-solid fa-microphone"></i></button>
+                <button class="action-btn" id="send-btn" onclick="sendMessage()"><i class="fa-solid fa-arrow-up"></i></button>
+            </div>
+        </div>
+
+        <div id="taskbar-right"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
